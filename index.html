@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.min.js"></script>
+ <style>
+   body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #000; }
+   canvas { display: block; }
+ </style>
+</head>
+<body>
+<script>
+let ballX, ballY, ballSpeedX, ballSpeedY;
+let paddle1Y, paddle2Y;
+let paddleHeight = 100, paddleWidth = 10;
+let score1 = 0, score2 = 0;
+
+
+function setup() {
+ createCanvas(800, 600);
+ ballX = width / 2;
+ ballY = height / 2;
+ ballSpeedX = 5;
+ ballSpeedY = random(-3, 3);
+ paddle1Y = height / 2 - paddleHeight / 2;
+ paddle2Y = height / 2 - paddleHeight / 2;
+}
+
+
+function draw() {
+ background(0);
+  // Draw paddles
+ fill(255);
+ rect(50, paddle1Y, paddleWidth, paddleHeight);
+ rect(width - 50 - paddleWidth, paddle2Y, paddleWidth, paddleHeight);
+  // Draw ball
+ ellipse(ballX, ballY, 10, 10);
+  // Move ball
+ ballX += ballSpeedX;
+ ballY += ballSpeedY;
+  // Ball collision with top and bottom
+ if (ballY < 0 || ballY > height) {
+   ballSpeedY *= -1;
+ }
+  // Ball collision with paddles
+ if (ballX < 60 && ballY > paddle1Y && ballY < paddle1Y + paddleHeight) {
+   ballSpeedX *= -1;
+   ballSpeedY += (ballY - (paddle1Y + paddleHeight / 2)) / 25;
+ }
+ if (ballX > width - 60 && ballY > paddle2Y && ballY < paddle2Y + paddleHeight) {
+   ballSpeedX *= -1;
+   ballSpeedY += (ballY - (paddle2Y + paddleHeight / 2)) / 25;
+ }
+  // Scoring
+ if (ballX < 0) {
+   score2++;
+   resetBall();
+ }
+ if (ballX > width) {
+   score1++;
+   resetBall();
+ }
+  // Move paddles
+ if (keyIsDown(87)) paddle1Y -= 5; // W key
+ if (keyIsDown(83)) paddle1Y += 5; // S key
+ if (keyIsDown(UP_ARROW)) paddle2Y -= 5;
+ if (keyIsDown(DOWN_ARROW)) paddle2Y += 5;
+  // Keep paddles in bounds
+ paddle1Y = constrain(paddle1Y, 0, height - paddleHeight);
+ paddle2Y = constrain(paddle2Y, 0, height - paddleHeight);
+  // Display score
+ textSize(32);
+ textAlign(CENTER);
+ text(score1, width / 4, 50);
+ text(score2, 3 * width / 4, 50);
+}
+
+
+function resetBall() {
+ ballX = width / 2;
+ ballY = height / 2;
+ ballSpeedX = random([-5, 5]);
+ ballSpeedY = random(-3, 3);
+}
+</script>
+</body>
+</html>
+
